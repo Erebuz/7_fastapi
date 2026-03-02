@@ -1,10 +1,7 @@
 .PHONY: run lint
 
-install:
-	uv run playwright install chrome
-
-run:
-	uv run ./run.py
+dev:
+	uv run fastapi dev src/web.py --host 127.0.0.1 --port 8080
 
 lint:
 	pre-commit run --all-files --color=never

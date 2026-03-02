@@ -32,7 +32,8 @@ repos:
   hooks:
     - id: mypy
       additional_dependencies:
-        - 'types-PyYAML'
+        - pydantic
+        - types-requests
 
 -   repo: https://github.com/asottile/pyupgrade
     rev: v3.21.2

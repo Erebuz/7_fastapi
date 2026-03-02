@@ -1,0 +1,22 @@
+from typing import Literal
+
+import numpy as np
+from onnxruntime import InferenceSession
+
+from src.validations import PredictRequest
+
+# Загрузка модели
+session = InferenceSession(
+    "ai_model/diabetes_model.onnx", providers=["CPUExecutionProvider"]
+)
+
+
+def predict(request: PredictRequest) -> Literal[0, 1]:
+    data_arr = [request.Pregnancies, request.Glucose, request.BMI, request.Age]
+    data_np = np.array([data_arr], dtype=np.float32)
+
+    input_name = session.get_inputs()[0].name
+
+    result = session.run(None, {input_name: data_np})
+
+    return 1 if result[0][0] > 0.5 else 0
