@@ -1,0 +1,8 @@
+[flake8]
+max-line-length = 88
+ignore = E704, W503, E203, E302
+max-complexity = 12
+max-doc-length = 88
+inline-quotes = single
+show-source = true
+statistics = false
