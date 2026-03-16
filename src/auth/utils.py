@@ -1,5 +1,6 @@
 import os
 from datetime import datetime, timedelta
+from enum import StrEnum
 from typing import Any
 
 import bcrypt
@@ -8,6 +9,11 @@ import jwt
 SECRET_KEY = os.getenv("AUTH_SECRET_KEY", "your-secret-key-very-secure")
 ALGORITHM = os.getenv("AUTH_ALGORITHM", "HS256")
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("AUTH_EXPIRED", "30"))
+
+
+class Role(StrEnum):
+    ADMIN = "admin"
+    USER = "user"
 
 
 def hash_psw(password: str) -> str:

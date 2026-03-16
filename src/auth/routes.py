@@ -9,13 +9,15 @@ from src.db.main import create_new_user, get_user_by_id, get_user_id_by_username
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
+
 class LoginResponse(BaseModel):
     token: str
     expired_at: datetime
 
+
 @router.post("/register")
 async def register(request: UserRegistrationRequest) -> bool:
-    await create_new_user(request.username, request.password, "user")
+    await create_new_user(request.username, request.password)
 
     return True
 

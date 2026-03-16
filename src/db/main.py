@@ -1,18 +1,19 @@
 import dataclasses
+import os
 import uuid
 from typing import Optional
 
 from fastapi import HTTPException
 from pydantic import BaseModel
 
-from src.auth.utils import hash_psw
+from src.auth.utils import Role, hash_psw
 
 
 @dataclasses.dataclass
 class User:
     username: str
     password: str
-    role: str
+    role: Role
 
     def __post_init__(self) -> None:
         self.password = hash_psw(self.password)
@@ -21,14 +22,19 @@ class User:
 class UserResponse(BaseModel):
     id: str
     username: str
-    role: str
+    role: Role
     password: Optional[str] = None
 
 
 fake_user_db = {
-    "1": User(username="admin", password="1234", role="admin"),
-    "2": User(username="user", password="1234", role="user"),
+    "1": User(username="admin", password="1234", role=Role.ADMIN),
+    "2": User(username="user", password="1234", role=Role.USER),
 }
+
+try:
+    DEFAULT_ROLE = Role(os.getenv("DEFAULT_USER_ROLE", ""))
+except ValueError:
+    DEFAULT_ROLE = Role.USER
 
 
 async def get_user_id_by_username(username: str) -> str | None:
@@ -38,7 +44,9 @@ async def get_user_id_by_username(username: str) -> str | None:
     return None
 
 
-async def create_new_user(username: str, password: str, role: str) -> str:
+async def create_new_user(
+    username: str, password: str, role: Role = DEFAULT_ROLE
+) -> str:
     check_user = await get_user_id_by_username(username)
     if check_user:
         raise HTTPException(status_code=400, detail="Username already exists")
