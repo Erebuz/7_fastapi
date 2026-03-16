@@ -31,6 +31,8 @@ fake_user_db = {
     "2": User(username="user", password="1234", role=Role.USER),
 }
 
+fake_http_counter = {"counter": 0}
+
 try:
     DEFAULT_ROLE = Role(os.getenv("DEFAULT_USER_ROLE", ""))
 except ValueError:
@@ -72,3 +74,11 @@ async def get_user_by_id(user_id: str, with_psw: bool = False) -> UserResponse:
     )
 
     return user
+
+
+async def update_http_counter() -> None:
+    fake_http_counter["counter"] += 1
+
+
+async def get_http_counter() -> int:
+    return fake_http_counter["counter"]

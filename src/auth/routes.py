@@ -1,3 +1,4 @@
+import logging
 from datetime import datetime
 
 from fastapi import APIRouter, HTTPException
@@ -6,8 +7,11 @@ from pydantic import BaseModel
 from src.auth.utils import create_access_token, verify_psw
 from src.auth.validation import UserLoginRequest, UserRegistrationRequest
 from src.db.main import create_new_user, get_user_by_id, get_user_id_by_username
+from src.logger import LoggingRoute
 
-router = APIRouter(prefix="/auth", tags=["auth"])
+router = APIRouter(prefix="/auth", tags=["auth"], route_class=LoggingRoute)
+
+logger = logging.getLogger(__name__)
 
 
 class LoginResponse(BaseModel):
@@ -37,5 +41,7 @@ async def login(request: UserLoginRequest) -> LoginResponse:
     token, expire = create_access_token(
         {"sub": user.id, "username": user.username, "role": user.role}
     )
+
+    logger.info(f'Auth {user.role}, ID: {user.id}, "{user.username}"')
 
     return LoginResponse(token=token, expired_at=expire)
