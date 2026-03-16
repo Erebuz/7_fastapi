@@ -3,7 +3,7 @@ from typing import Literal
 import numpy as np
 from onnxruntime import InferenceSession
 
-from src.validations import PredictRequest
+from src.client.validations import PredictRequest
 
 # Загрузка модели
 session = InferenceSession(

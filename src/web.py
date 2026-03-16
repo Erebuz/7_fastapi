@@ -1,13 +1,12 @@
 import logging
-from typing import Annotated, Any, Callable, Coroutine
+from typing import Any, Callable, Coroutine
 
 from fastapi import FastAPI, Request, Response
-from fastapi.params import Depends
 from fastapi.routing import APIRoute
-from fastapi.security import HTTPBasic, HTTPBasicCredentials
 
-from ai_model.main import predict as ai_predict
-from src.validations import PredictRequest, PredictResponse
+from src.admin.routes import router as admin_router
+from src.auth.routes import router as auth_router
+from src.client.routes import router as client_router
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -34,7 +33,9 @@ class LoggingRoute(APIRoute):
 app = FastAPI()
 app.router.route_class = LoggingRoute
 
-security = HTTPBasic()
+app.include_router(auth_router)
+app.include_router(client_router)
+app.include_router(admin_router)
 
 
 @app.get("/")
@@ -42,10 +43,5 @@ def index() -> str:
     return "Hello, diabetic!"
 
 
-@app.post("/predict")
-def predict(
-    predict_request: PredictRequest,
-    _: Annotated[HTTPBasicCredentials, Depends(security)],
-) -> PredictResponse:
-    p = ai_predict(predict_request)
-    return PredictResponse(predict=p)
+@app.get("/me")
+async def me(request): ...
