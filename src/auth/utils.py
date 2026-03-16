@@ -21,12 +21,12 @@ def verify_psw(psw_1: str, psw_2: str) -> bool:
     return bcrypt.checkpw(psw_1.encode("utf-8"), psw_2.encode("utf-8"))
 
 
-def create_access_token(data: dict[str, Any]) -> str:
+def create_access_token(data: dict[str, Any]) -> tuple[str, datetime]:
     to_encode = data.copy()
     expire = datetime.now() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
     to_encode.update({"exp": expire})
     encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
-    return encoded_jwt
+    return encoded_jwt, expire
 
 
 def decode_access_token(token: str) -> dict[str, Any]:
