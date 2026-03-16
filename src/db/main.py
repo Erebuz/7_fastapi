@@ -1,7 +1,9 @@
 import dataclasses
 import uuid
+from typing import Optional
 
 from fastapi import HTTPException
+from pydantic import BaseModel
 
 from src.auth.utils import hash_psw
 
@@ -15,25 +17,31 @@ class User:
     def __post_init__(self) -> None:
         self.password = hash_psw(self.password)
 
+
+class UserResponse(BaseModel):
+    id: str
+    username: str
+    role: str
+    password: Optional[str] = None
+
+
 fake_user_db = {
-    '1': User(username='admin',
-              password='1234',
-        role='admin'),
-    '2': User(username='user',
-              password='1234',
-              role='user'),
+    "1": User(username="admin", password="1234", role="admin"),
+    "2": User(username="user", password="1234", role="user"),
 }
 
-async def get_user_by_username(username: str) -> User | None:
-    for user in fake_user_db.values():
+
+async def get_user_id_by_username(username: str) -> str | None:
+    for user_id, user in fake_user_db.items():
         if user.username == username:
-            return user
+            return user_id
     return None
 
+
 async def create_new_user(username: str, password: str, role: str) -> str:
-    check_user = await get_user_by_username(username)
+    check_user = await get_user_id_by_username(username)
     if check_user:
-        raise HTTPException(status_code=400, detail='Username already exists')
+        raise HTTPException(status_code=400, detail="Username already exists")
 
     user = User(username=username, password=password, role=role)
     new_id = uuid.uuid4().hex
@@ -41,9 +49,18 @@ async def create_new_user(username: str, password: str, role: str) -> str:
 
     return new_id
 
-async def get_user_by_id(user_id: str) -> User:
+
+async def get_user_by_id(user_id: str, with_psw: bool = False) -> UserResponse:
     if user_id not in fake_user_db:
         raise HTTPException(status_code=404, detail="User not found")
 
-    return fake_user_db[user_id]
+    user_db = fake_user_db[user_id]
 
+    user = UserResponse(
+        id=user_id,
+        role=user_db.role,
+        username=user_db.username,
+        password=user_db.password if with_psw else None,
+    )
+
+    return user

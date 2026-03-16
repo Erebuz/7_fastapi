@@ -1,20 +1,16 @@
-from typing import Annotated
-
 from fastapi import APIRouter, Depends
-from fastapi.security import HTTPBasic, HTTPBasicCredentials
 
 from ai_model.main import predict as ai_predict
 from src.client.validations import PredictRequest, PredictResponse
+from src.db.main import UserResponse
+from src.web_secury import get_current_user
 
 router = APIRouter(tags=["client"])
-
-security = HTTPBasic()
 
 
 @router.post("/predict")
 def predict(
-    predict_request: PredictRequest,
-    _: Annotated[HTTPBasicCredentials, Depends(security)],
+    predict_request: PredictRequest, _: UserResponse = Depends(get_current_user)
 ) -> PredictResponse:
     p = ai_predict(predict_request)
     return PredictResponse(predict=p)

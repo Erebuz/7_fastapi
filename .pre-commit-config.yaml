@@ -34,6 +34,8 @@ repos:
       additional_dependencies:
         - pydantic
         - types-requests
+        - bcrypt
+        - pyjwt
 
 -   repo: https://github.com/asottile/pyupgrade
     rev: v3.21.2

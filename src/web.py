@@ -6,6 +6,7 @@ from fastapi.routing import APIRoute
 
 from src.admin.routes import router as admin_router
 from src.auth.routes import router as auth_router
+from src.base_routes import router as base_router
 from src.client.routes import router as client_router
 
 logging.basicConfig(level=logging.INFO)
@@ -33,15 +34,7 @@ class LoggingRoute(APIRoute):
 app = FastAPI()
 app.router.route_class = LoggingRoute
 
+app.include_router(base_router)
 app.include_router(auth_router)
 app.include_router(client_router)
 app.include_router(admin_router)
-
-
-@app.get("/")
-def index() -> str:
-    return "Hello, diabetic!"
-
-
-@app.get("/me")
-async def me(request): ...
